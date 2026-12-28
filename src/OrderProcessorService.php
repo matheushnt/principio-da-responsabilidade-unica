@@ -2,27 +2,20 @@
 
 namespace App;
 
-class OrderProcessorService
+final readonly class OrderProcessorService
 {
-    public function processOrder(Order $order): void
+    public function __construct(
+        private InventoryChecker $inventoryChecker,
+        private OrderCalculator $orderCalculator,
+        private PaymentProcessor $paymentProcessor
+    )
     {
-        $this->checkInventory($order);
-        $this->calculateTotal($order);
-        $this->processPayment($order);
-    }
-    
-    private function checkInventory(Order $order): void
-    {
-        // Lógica para verificar o inventário do pedido
     }
 
-    private function calculateTotal(Order $order): void
+    public function process(Order $order): void
     {
-        // Lógica para calcular o total do pedido
-    }
-
-    private function processPayment(Order $order): void
-    {
-        // Lógica para processar o pagamento do pedido
+        $this->inventoryChecker->check($order);
+        $this->orderCalculator->calculate($order);
+        $this->paymentProcessor->process($order);
     }
 }
